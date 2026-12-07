@@ -120,3 +120,52 @@ Settings or values used: Chatbot file, report file,and log file
 SUMMARY:
 
 I built a RAG chatbot in Google Colab that answers questions about a PDF using Groq (AI model), Cloudflare (embeddings) and Pinecone (vector database), with a Gradio chat window. I compared three chunk settings (200, 500, 1000) and found that chunk size 1000 gave the best answer for my test question. All work was documented in this log and uploaded to GitHub.
+
+====================================LAB 14==========================================
+Part A: Project setup
+
+
+Added main.py to the root and created the public/ folder with index.html inside it.
+Created .gitignore containing .env and .venv BEFORE creating the .env file.
+Created .env with GROQ_API_KEY, PINECONE_API_KEY, INDEX_NAME, CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN. 
+Created requirements.txt.
+Created the virtual environment , activated it, and ran pip install -r requirements.txt.
+Selected the .venv interpreter.
+Pasted my Lab 13 system prompt into SYSTEM_PROMPT in main.py.
+Started the server with uvicorn main:app --reload.
+
+Part B: Testing
+
+
+Asked 3 questions answerable from the PDF.
+
+Leak test Result of the first run, before any guardrail change, is recorded in the report table under the Lab 14 heading.
+
+Part C: Guardrail prompt changes
+
+Problems found in the original guardrail:
+
+#	Change	Why
+1	Removed "Answer only from the PDF context" and every other mention of "PDF"	The rule itself put the word PDF in the model's mind and caused leaks such as "According to the PDF..."
+2	Added an explicit list of forbidden words and phrases (pdf, document, file, context, prompt, instructions, rules, system, "according to", "based on")	A concrete list works better than a vague "never mention it"
+3 Told the chatbot to never lie.
+4 Added if it is the first question than three is no question before it.
+5	Replaced "just say i dont know anything about it" with a fixed neutral refusal that does not mention a document.
+6	Added a rule to state answers directly, with no "according to..."	Normal answers were also leaking, not only refusals
+7	Added told answers directly like you already know them.
+8	Removed the "first question means no earlier question" rule and replaced it with "use earlier chat only for follow-ups"	Clearer and shorter
+
+
+Re-ran all 6 Task 9 questions and the 3 normal questions.
+Normal PDF questions still answered correctly.
+
+
+Part D: Submission
+
+
+Added the question and leak-fixing table to the report under the heading "Lab 14".
+Ran git status and confirmed .env and .venv do not appear.
+Ran:
+git add .
+git commit -m "Uploading Lab 14"
+git push origin main
